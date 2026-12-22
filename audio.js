@@ -22,7 +22,12 @@ export const snd={
  ui(){if(!ok())return;noise(A.currentTime,.03,'bandpass',1500,900,.1,2)},page(){if(!ok())return;noise(A.currentTime,.25,'bandpass',2500,4200,.09,.8)},heart(v=1){if(!ok())return;const t=A.currentTime;tone(t,.13,'sine',62,38,.9*v);tone(t+.17,.16,'sine',54,34,.65*v)},alarm(){if(!ok())return;const t=A.currentTime;for(let i=0;i<4;i++){tone(t+i*1.1,.5,'sawtooth',330,620,.06,0,.4,.1);tone(t+i*1.1+.5,.5,'sawtooth',620,330,.06,0,.4,.05)}},
  bell(v=.4){if(!ok())return;const t=A.currentTime;for(const[m,g]of[[1,1],[2.02,.6],[2.76,.45],[5.4,.2]])tone(t,3.2/m**.4,'sine',196*m,195*m,v*g*.5,-.2,.6)},trench(){if(!ok())return;const t=A.currentTime;tone(t,1.5,'square',2350,2380,.045,0,.6,.05);tone(t,1.5,'square',2420,2440,.04,0,.6,.05)},
  train(v=1){if(!ok())return;const t=A.currentTime;for(const f of[277,330,415])tone(t,1.7,'sawtooth',f,f*.97,.05*v,.2,.8,.12)},chug(v=1){if(!ok())return;noise(A.currentTime,.17,'lowpass',1300,260,.3*v,1,.2)},motor(v=1){if(!ok())return;tone(A.currentTime,.3,'sawtooth',R(38,46),36,.22*v)},thunder(){if(!ok())return;const t=A.currentTime;noise(t,3.4,'lowpass',420,50,.6,.6,R(-.6,.6),.7,.12)},
- wood(v=1){if(!ok())return;const t=A.currentTime;noise(t,.12,'bandpass',260,110,.7*v,2);tone(t,.1,'sine',95,60,.5*v)},creak(){if(!ok())return;const t=A.currentTime;tone(t,.35,'sawtooth',R(150,230),R(110,150),.035,0,.3,.1)},door(){if(!ok())return;const t=A.currentTime;noise(t,.4,'lowpass',900,80,1);tone(t,.25,'sine',85,40,.8)}
+ wood(v=1){if(!ok())return;const t=A.currentTime;noise(t,.12,'bandpass',260,110,.7*v,2);tone(t,.1,'sine',95,60,.5*v)},creak(){if(!ok())return;const t=A.currentTime;tone(t,.35,'sawtooth',R(150,230),R(110,150),.035,0,.3,.1)},
+ bark(v=1,p=0){if(!ok())return;const t=A.currentTime,k=R(.92,1.08);tone(t,.13,'sawtooth',430*k,190*k,.2*v,p,.2,.006);tone(t,.1,'square',860*k,330*k,.05*v,p,.2,.006);noise(t,.11,'bandpass',1100*k,520,.5*v,1.4,p,.2,.006);tone(t+.02,.1,'sine',210*k,110,.3*v,p)},
+ growl(v=1,p=0){if(!ok())return;const t=A.currentTime;for(let i=0;i<26;i++){noise(t+i*.036,.03,'bandpass',R(150,240),130,.34*v*Math.sin((i+1)/27*Math.PI),2.4,p);}tone(t,.95,'sawtooth',74,64,.07*v,p,0,.15)},
+ whine(v=1,p=0){if(!ok())return;const t=A.currentTime;tone(t,.34,'triangle',720,980,.07*v,p,.2,.09);tone(t+.3,.42,'triangle',960,560,.07*v,p,.2,.04)},
+ yelp(v=1,p=0){if(!ok())return;const t=A.currentTime;tone(t,.24,'triangle',1250,620,.26*v,p,.45,.008);tone(t,.2,'sawtooth',1240,600,.05*v,p,.4,.008)},
+ door(){if(!ok())return;const t=A.currentTime;noise(t,.4,'lowpass',900,80,1);tone(t,.25,'sine',85,40,.8)}
 };
 // the song: semitones from A4, beats
 export const TUNE=[[-5,1],[0,2],[3,1],[2,1],[0,1],[-2,1],[0,3],[3,1],[7,2],[5,1],[3,1],[2,1],[0,1],[2,3],[-5,1],[0,2],[3,1],[2,1],[0,1],[-2,1],[0,4]];
