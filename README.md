@@ -1,6 +1,6 @@
 # The Whistling Man
 
-A 3D side-on war story game that runs in the browser. Soldiers came to the orchard when you were eight. You never saw the officer's face. You only heard him whistle. Years later you go to war to find him.
+A 3D third-person war story game with mouse look and spoken voices that runs in the browser. Soldiers came to the orchard when you were eight. You never saw the officer's face. You only heard him whistle. Years later you go to war to find him.
 
 **Play: https://dejey.github.io/whistling-man/**
 

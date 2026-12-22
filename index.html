@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Whistling Man</title>
-<meta name="claude:search" content="The Whistling Man is a side-scrolling war story game. You play Teddy, a boy who hides under the floorboards while soldiers take his village, then grows up, enlists and hunts the officer who whistled his mother's song. Painted 2D battlefields, stealth, trench and city fights, a tank, a boss duel, choices and several endings.">
+<meta name="claude:search" content="The Whistling Man is a 3D third-person war story game. You play Teddy, a boy who hides under the floorboards while soldiers take his village, then grows up, enlists and hunts the officer who whistled his mother's song. Realistic 3D battlefields, spoken dialogue, stealth, trench and city fights, a tank, a boss duel, choices and several endings.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Vollkorn:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -69,9 +69,9 @@ kbd{font-family:var(--sten);font-size:.9em;background:var(--paper);color:var(--i
 /* menus */
 .menu{position:absolute;inset:0;z-index:9}
 #title{background:linear-gradient(90deg,#0a0503b0,#0a050370 30%,#0a050300 58%)}
-#title h1{position:absolute;left:6%;top:9%;margin:0;font:700 5em/.88 var(--sten);text-shadow:0 3px 22px #0008}
-#title .sub{position:absolute;left:6.2%;top:35.5%;width:23em;margin:0;line-height:1.4;text-shadow:0 1px 6px #000}
-#title nav{position:absolute;left:5.4%;bottom:8%;display:flex;flex-direction:column}
+#title h1{position:absolute;left:6%;top:6%;margin:0;font:700 4.6em/.88 var(--sten);text-shadow:0 3px 22px #0008}
+#title .sub{position:absolute;left:6.2%;top:30%;width:23em;margin:0;line-height:1.4;text-shadow:0 1px 6px #000}
+#title nav{position:absolute;left:5.4%;bottom:5%;display:flex;flex-direction:column}
 nav button,.panel button.m{font-family:var(--sten);font-size:1.35em;padding:.16em .5em;min-height:32px;text-shadow:0 1px 6px #000}
 nav button:hover,nav button:focus-visible,.panel button.m:hover{background:var(--red);text-shadow:none}
 .panel{background:#0a0807e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em}
@@ -85,6 +85,7 @@ nav button:hover,nav button:focus-visible,.panel button.m:hover{background:var(-
 #letter div small{display:block;text-align:right;font-style:normal;opacity:.6;margin-top:1em}
 #touch{display:none}
 @media(hover:none) and (pointer:coarse){#touch{display:block;position:absolute;right:4%;top:5%;z-index:9;background:#000a;padding:.4em .8em}}
+#ch.on i{background:#ff6a4a}
 </style>
 </head>
 <body>
@@ -117,6 +118,7 @@ nav button:hover,nav button:focus-visible,.panel button.m:hover{background:var(-
       <button data-a="diff" id="mdiff">Difficulty: Soldier</button>
       <button data-a="gore" id="mgore">Gore: on</button>
       <button data-a="mute" id="mmute">Sound: on</button>
+      <button data-a="voice" id="mvoice">Voices: on</button>
     </nav>
     <div id="touch">This one needs a keyboard and mouse.</div>
   </div>
