@@ -6,7 +6,7 @@ const att=(n,s)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(N*
 const aP=att('iP',4),aA=att('iA',4),aB=att('iB',4),aC=att('iC',3),aD=att('iD',3);
 const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,uniforms:{sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color('#fff')},am:{value:new THREE.Color('#888')},fc:{value:new THREE.Color('#888')},fd:{value:.01},ex:{value:1}},
  vertexShader:`attribute vec4 iP,iA,iB;attribute vec3 iC,iD;varying vec2 p;varying vec4 A,B;varying vec3 C;varying float D;varying mat2 M;
- void main(){p=position.xy;A=iA;B=iB;C=iC;vec4 v=viewMatrix*vec4(iP.xyz,1.);float s=iP.w;if(iA.w>.5&&iA.w<1.5){vec4 e=viewMatrix*vec4(iP.xyz+iD,1.);vec2 d=e.xy-v.xy;float l=length(d);d=l>1e-4?d/l:vec2(1.,0.);v.xy+=d*(p.x*(l*.5+s))+vec2(-d.y,d.x)*p.y*s;v.xyz+=(e.xyz-v.xyz)*0.;}else{float c=cos(iA.x),n=sin(iA.x);M=mat2(c,n,-n,c);v.xy+=M*p*s;}D=-v.z;gl_Position=projectionMatrix*v;}`,
+ void main(){p=position.xy;A=iA;B=iB;C=iC;vec4 v=viewMatrix*vec4(iP.xyz,1.);float s=iP.w;if(iA.w>.5&&iA.w<1.5||iA.w>3.5&&iA.w<4.5){vec4 e=viewMatrix*vec4(iP.xyz+iD,1.);vec2 d=e.xy-v.xy;float l=length(d);d=l>1e-4?d/l:vec2(1.,0.);v.xy+=d*(p.x*(l*.5+s))+vec2(-d.y,d.x)*p.y*s;v.xyz+=(e.xyz-v.xyz)*0.;}else{float c=cos(iA.x),n=sin(iA.x);M=mat2(c,n,-n,c);v.xy+=M*p*s;}D=-v.z;gl_Position=projectionMatrix*v;}`,
  fragmentShader:`uniform vec3 sd,sc,am,fc;uniform float fd,ex;varying vec2 p;varying vec4 A,B;varying vec3 C;varying float D;varying mat2 M;
  float hh(vec2 q){q=fract(q*vec2(123.34,456.21));q+=dot(q,q+45.32);return fract(q.x*q.y);}float nn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 q){return nn(q)*.5+nn(q*2.1+3.)*.27+nn(q*4.3+7.)*.15+nn(q*8.9)*.08;}
@@ -17,7 +17,11 @@ const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:TH
    float h=heat*(smoothstep(-.05,.75,dn)*.95+(n-.45)*.9);h=max(h,0.);vec3 em=vec3(3.3,2.05,.95)*pow(vec3(h),vec3(1.9,2.75,4.6))*2.1*ex;gl_FragColor=vec4(col*a+em*al*smoothstep(0.,.2,dn),a*(1.-min(.75,h*.6)));}
   else if(ty<1.5){float a=exp(-p.y*p.y*5.)*smoothstep(1.,.2,abs(p.x));a*=mix(.25,1.,p.x*.5+.5);gl_FragColor=vec4(C*a*al*heat,0.);}
   else if(ty<2.5){float a=pow(max(0.,1.-r),2.2);gl_FragColor=vec4(C*a*al*heat,0.);}
-  else{float a=smoothstep(1.,.75,r*(1.+.35*sin(atan(p.y,p.x)*3.+sdv*6.)))*al;vec3 col=C*(am*.6+sc*.4)+C*heat;gl_FragColor=vec4(col*a,a);}}`});
+  else if(ty<3.5){float a=smoothstep(1.,.75,r*(1.+.35*sin(atan(p.y,p.x)*3.+sdv*6.)))*al;vec3 col=C*(am*.6+sc*.4)+C*heat;gl_FragColor=vec4(col*a,a);}
+  // the jet: thin at the barrel, fat in the middle, torn to a point; white hot inside, orange at the edge
+  else if(ty<4.5){float u=p.x*.5+.5;float w=smoothstep(-.02,.3,u)*pow(max(0.,1.-u),.75)*1.25+.12*(1.-u);float n=fb(vec2(u*3.6+sdv,p.y*2.4+sdv*3.));w*=.45+1.15*n;float e=w-abs(p.y);float a=smoothstep(0.,.32,e)*smoothstep(0.,.06,u);float hot=smoothstep(.08,.55,e)*(1.-u*.55);vec3 c=mix(vec3(1.,.27,.05),C,smoothstep(0.,.35,e));c=mix(c,vec3(1.,.93,.74),hot);gl_FragColor=vec4(c*a*al*heat*(.35+hot*1.5)*ex,0.);}
+  // the star: uneven tongues of fire around the muzzle
+  else{float an=atan(p.y,p.x);float t=pow(.5+.5*sin(an*5.+sdv*7.),3.)*(.35+.8*nn(vec2(an*1.3+sdv,sdv)))+.24*fb(p*3.+sdv);float R0=.2+.72*t;float a=smoothstep(R0,R0*.15,r)*step(r,1.);float hot=smoothstep(.34,.0,r);vec3 c=mix(vec3(1.,.3,.06),C,smoothstep(.9,.35,r/R0));c=mix(c,vec3(1.,.93,.74),hot);gl_FragColor=vec4(c*a*al*heat*(.4+hot*1.3)*ex,0.);}}`});
 const pmesh=new THREE.Mesh(g,pm);pmesh.frustumCulled=false;pmesh.renderOrder=5;scene.add(pmesh);
 let P=[],IM=[];export const fires=[];let glows=[];
 export const fx={shake:0,flash:0,shock:null,onBoom:null};
@@ -51,7 +55,18 @@ export function explode(x,y,z=0,s=1,o={}){
   for(let i=0;i<10;i++)later.push({t:R(.12,.8)+i*.09,f:()=>add({x:x+R(-.6,.6)*s,y:gr+R(.3,1.6),z:z+R(-.5,.5),vx:R(.1,.5)*W3.wind.value,vy:R(.7,1.7),s:R(.6,1)*s,gs:R(.55,.95),l:R(5,9),dr:.35,c:J([.1,.092,.085],.8,1.8),a:.5,er:1,fi:.15})});
   const sp=v1.set(x,y+.6,z).project(camera);if(sp.z<1)fx.shock={x:sp.x*.5+.5,y:sp.y*.5+.5,t:0,s};fx.onBoom&&fx.onBoom(x,y,z,s)}
 export function impact(x,y,z,kind,dx=0){const c={dirt:dirt.map(v=>v*1.1),wood:[.36,.27,.18],stone:[.5,.47,.43],metal:[.3,.3,.3],cloth:[.24,.19,.16],snow:[.8,.84,.9],sand:[.5,.42,.3]}[kind]||dirt;for(let i=0;i<4;i++)add({x,y,z,vx:-dx*R(.3,2)+R(-.8,.8),vy:R(.5,2.4),vz:R(-.8,.8),g:2.5,dr:3,s:R(.04,.09),gs:R(.25,.6),l:R(.35,.9),c:J(c,.8,1.2),a:.75,fi:.04});if(kind==='metal'||kind==='stone')for(let i=0;i<9;i++)add({x,y,z,vx:-dx*R(1,9)+R(-3,3),vy:R(-1,7),vz:R(-3,3),g:12,ty:1,s:.01,l:R(.12,.45),h:9,c:[1,.62,.25],gnd:1});if(kind==='dirt'||kind==='wood'||kind==='snow')for(let i=0;i<3;i++)clod(x,y,z,R(-1.5,1.5),R(1.5,4),R(-1,1.5),R(.012,.03),kind==='snow'?'#cfd8df':kind==='wood'?'#a88':0)}
-export function muzzle(x,y,z,dx,dy,big=1,dz=0){light(x+dx*.5,y+.1,z+dz*.5,'#ffc070',26*big,7,.06);add({x:x+dx*.12,y:y+dy*.12,z:z+dz*.12,s:.34*big,ty:2,h:9,c:[1,.74,.4],l:.045});for(let i=0;i<3;i++)add({x:x+dx*.15*i,y:y+dy*.15*i,z:z+dz*.15*i,vx:dx*R(2,5),vy:dy*R(2,5),vz:dz*R(2,5),s:R(.05,.11)*big,gs:.8,l:.07,h:1.3,hk:9,c:[.3,.28,.25],a:.7,fi:.001});for(let i=0;i<2;i++)add({x:x+dx*.2,y,z:z+dz*.2,vx:dx*R(.6,2.2),vz:dz*R(.6,2.2),vy:R(.15,.6),s:R(.05,.1),gs:R(.25,.5),l:R(.6,1.4),dr:2.4,c:[.5,.48,.46],a:.24,fi:.03});for(let i=0;i<3;i++)add({x,y,z,vx:dx*R(6,16),vy:dy*9+R(-2,2),vz:dz*11+R(-2,2),g:8,ty:1,s:.008,l:R(.06,.16),h:8,c:[1,.6,.25]})}
+// ---------- muzzle flash ----------
+// a jet of burning gas, a ragged star around the barrel, a glow, a flicker of light on everything near, sparks and drifting smoke
+export function muzzle(x,y,z,dx,dy,big=1,dz=0,k='rifle'){const q=big<.5,s=big*R(.82,1.22);
+ if(!q){const L=(k==='pistol'||k==='smg'?.34:.62)*s,W=(k==='pistol'||k==='smg'?.1:.15)*s,seed=R(50);light(x+dx*.35,y+.08,z+dz*.35,'#ffb866',44*big,12,.085);
+  add({x:x+dx*L*.5,y:y+dy*L*.5,z:z+dz*L*.5,ax:dx*L,ay:dy*L,az:dz*L,s:W*1.15,ty:4,h:1.25,c:[1,.62,.26],l:.052,t:-.034,seed,vr:0,dr:0});
+  add({x:x+dx*.05,y:y+dy*.05,z:z+dz*.05,s:(k==='pistol'||k==='smg'?.2:.31)*s,ty:5,h:.95,c:[1,.6,.25],l:.045,t:-.034,seed:seed+9,vr:0});
+  // the flash hider of a machine gun lets the gas out at the sides
+  if(k==='mg')for(const m of[-1,1]){const ux=-dz*m,uz=dx*m,l=L*.62;add({x:x+(dx*.5+ux*.7)*l*.5,y:y+l*.12,z:z+(dz*.5+uz*.7)*l*.5,ax:(dx*.5+ux*.7)*l,ay:l*.25,az:(dz*.5+uz*.7)*l,s:W*.7,ty:4,h:.9,c:[1,.55,.2],l:.045,t:-.034,seed:seed+m*4,vr:0,dr:0})}
+  add({x:x+dx*.1,y:y+dy*.1,z:z+dz*.1,s:.8*s,ty:2,h:.16,c:[1,.55,.22],l:.07,t:-.034,vr:0});
+  for(let i=0;i<7;i++)add({x,y,z,vx:dx*R(7,22)+R(-2,2),vy:dy*14+R(-1.6,2.4),vz:dz*R(7,22)+R(-2,2),g:7,dr:3,ty:1,s:R(.004,.009),l:R(.05,.2),h:9,c:[1,.6,.25]})}
+ const n=q?2:k==='smg'||k==='mg'?3:5;for(let i=0;i<n;i++){const v=R(.8,4.6);add({x:x+dx*.12*i,y:y+dy*.12*i,z:z+dz*.12*i,vx:dx*v+R(-.35,.35),vy:dy*v+R(0,.45),vz:dz*v+R(-.35,.35),s:R(.05,.1)*big,gs:R(.3,.62)*big,l:R(.5,1.5),dr:4.2,h:i<2&&!q?.9:0,hk:22,c:[.46,.44,.42],a:.34,fi:.012,up:.12})}
+ if(!q)for(let i=0;i<2;i++)add({x,y:y+.01,z,vx:dx*.25+R(-.1,.1),vy:R(.25,.55),vz:dz*.25+R(-.1,.1),s:R(.02,.04),gs:R(.12,.22),l:R(.9,1.8),dr:1.6,c:[.5,.49,.47],a:.2,fi:.1})}
 export function dust(x,y,z,n=1,s=1){for(let i=0;i<n;i++)add({x:x+R(-.1,.1),y:y+.05,z:z+R(-.1,.1),vx:R(-.4,.4),vy:R(.1,.5),s:R(.06,.12)*s,gs:R(.2,.5)*s,l:R(.5,1.1),c:dirt.map(v=>v*1.35+.04),a:.32,fi:.06})}
 export function fire(x,y,z,s=1,o={}){const f={x,y,z,s,a:0,sm:o.smoke??1,li:o.light??1,w:o.w||.35,seed:R(9),fg:o.fg};fires.push(f);return f}
 // weather, entirely on the GPU: particles wrap around the camera
@@ -77,6 +92,6 @@ export function updateFx(dt,cx){
 export function drawFx(){pm.uniforms.ex.value=1.5/Math.max(1,grade.uniforms.uExp.value);
   const T=W3.T,un=pm.uniforms;if(T){un.sd.value.copy(W3.key).transformDirection(camera.matrixWorldInverse);un.sc.value.set(T.sunC).multiplyScalar(T.sunI*.42);un.am.value.set(T.hor).multiplyScalar(T.amb??.8);un.fc.value.set(T.fog);un.fd.value=T.fogD}
   wU.cam.value.copy(camera.position).addScaledVector(camera.getWorldDirection(v1),9);const cp=camera.position;const fw=camera.getWorldDirection(v1);for(const p of P)p.dz=(p.x-cp.x)*fw.x+(p.y-cp.y)*fw.y+(p.z-cp.z)*fw.z;P.sort((a,b)=>b.dz-a.dz);let n=0;const put=(x,y,z,s,r,age,al,ty,sd,h,er,cx,cy,cz,dx,dy,dz)=>{if(n>=N)return;const a=n*4,b=n*3;aP[a]=x;aP[a+1]=y;aP[a+2]=z;aP[a+3]=s;aA[a]=r;aA[a+1]=age;aA[a+2]=al;aA[a+3]=ty;aB[a]=sd;aB[a+1]=h;aB[a+2]=er;aC[b]=cx;aC[b+1]=cy;aC[b+2]=cz;aD[b]=dx;aD[b+1]=dy;aD[b+2]=dz;n++};
-  for(const p of P){if(p.dz<.3)continue;const k=p.t/p.l,al=p.a*Math.min(1,p.t/p.fi)*(p.ty===0?Math.min(1,(1-k)*2.2):1-k);put(p.x,p.y,p.z,p.s,p.r,k,al*Math.min(1,p.dz*.5),p.ty,p.seed,p.h,p.er,p.c[0],p.c[1],p.c[2],-p.vx*.028,-p.vy*.028,-p.vz*.028)}
+  for(const p of P){if(p.dz<.3)continue;const k=Math.max(0,p.t/p.l),al=p.a*(p.ty===0?Math.min(1,p.t/p.fi)*Math.min(1,(1-k)*2.2):p.ty>3.5?1-k*.7:Math.min(1,Math.max(p.t,p.ty===2?.12:0)/p.fi)*(1-k));put(p.x,p.y,p.z,p.s,p.r,k,al*Math.min(1,p.dz*.5),p.ty,p.seed,p.h,p.er,p.c[0],p.c[1],p.c[2],p.ax??-p.vx*.028,p.ay??-p.vy*.028,p.az??-p.vz*.028)}
   for(const q of IM)put(q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],q[8],q[9],q[10],q[12],q[13],q[14],q[15],q[16],q[17]);IM.length=0;
   g.instanceCount=n;for(const k of['iP','iA','iB','iC','iD']){const a=g.attributes[k];a.clearUpdateRanges&&a.clearUpdateRanges();a.needsUpdate=true}return n}

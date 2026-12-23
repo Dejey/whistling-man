@@ -42,16 +42,32 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 #hint{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:#0b0908cc;padding:.35em 1em;font-size:.95em;white-space:nowrap;opacity:0;transition:opacity .3s;z-index:4;pointer-events:none}
 #hint.on{opacity:1}
 kbd{font-family:var(--sten);font-size:.9em;background:var(--paper);color:var(--ink);padding:.05em .45em;margin:0 .15em;border-radius:2px}
-#bark{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:62%;text-align:center;z-index:4;pointer-events:none;text-shadow:0 1px 3px #000,0 0 10px #000}
-#bark b{color:#e9b48a;font-weight:600}
-/* dialogue */
-#dlg{position:absolute;left:max(4%,calc(50% - var(--u)*430));right:max(4%,calc(50% - var(--u)*430));bottom:3.5%;z-index:5;display:flex;gap:1.1em;align-items:flex-end;cursor:pointer}
-#dlg .t{flex:1;background:#14100dee;min-height:calc(var(--u)*96);padding:.7em 1.2em .9em;position:relative}
-#dlg .t b{font-family:var(--sten);font-weight:400;color:#e9b48a;font-size:1em;display:block}
-#dlg .t p{margin:.15em 0 0;font-size:1.12em;line-height:1.4}
-#dlg.nar{left:18%;right:18%;text-align:center}
-#dlg.nar .t{background:none;font-style:italic;text-shadow:0 1px 3px #000,0 0 14px #000}
-#dlg .go{position:absolute;right:.9em;bottom:.4em;font-size:.72em;color:#fff8;font-style:normal}
+#bark{position:absolute;left:0;right:0;bottom:21%;text-align:center;z-index:4;pointer-events:none}
+#bark .st{display:inline-block;max-width:74%;padding:.3em 2.6em .34em;font-size:1.06em;line-height:1.35;text-shadow:0 1px 2px #000;background:linear-gradient(90deg,#0b090800,#0b0908c4 12%,#0b0908c4 88%,#0b090800)}
+#bark .st.nar{font-style:italic}
+#bark b,#dlg b{font-family:var(--sten);font-weight:400;color:#f3e8d2;line-height:1}
+#bark b{display:inline-block;padding:.24em .55em .2em;margin-right:.7em;font-size:.84em;text-shadow:none;transform:rotate(-1deg)}
+/* dialogue: a slip of paper for each line */
+#dlg{position:absolute;left:4%;right:4%;bottom:4.2%;z-index:5;display:flex;justify-content:center;cursor:pointer}
+#dlg .slip{position:relative;min-width:min(100%,calc(var(--u)*400));max-width:min(100%,calc(var(--u)*860));padding:1.35em 1.7em 1.15em;color:#241911;transform:rotate(var(--tilt,0deg));filter:drop-shadow(0 3px 7px #000a);animation:slip .24s cubic-bezier(.2,.75,.3,1)}
+#dlg .pap{position:absolute;inset:0;background:#e4d5b6 50% 50%/calc(var(--u)*900) auto;box-shadow:inset 0 0 calc(var(--u)*34) #7a552b52}
+#dlg.dark .pap{filter:brightness(.8) sepia(.16)}
+#dlg b{position:absolute;left:1.15em;top:-.82em;display:flex;align-items:center;gap:.6em;padding:.42em .75em .36em;background:var(--tag);transform:rotate(-1.3deg);white-space:nowrap}
+#dlg .wv{display:flex;align-items:center;gap:2px;height:.85em}
+#dlg .wv u{width:2px;height:100%;background:#f3e8d2;transform:scaleY(.12)}
+#dlg p{position:relative;margin:0;font-size:1.2em;line-height:1.38;font-weight:500;text-wrap:pretty}
+#dlg .w{opacity:0;transition:opacity .16s}
+#dlg .w.on{opacity:1}
+#dlg .go{position:absolute;right:1.1em;bottom:-.95em;font-size:.74em;color:#f3e8d2;background:#17120f;padding:.22em .5em .26em;opacity:0;transition:opacity .25s}
+#dlg .go kbd{margin:0}
+#dlg.done .go{opacity:1}
+#dlg em{font-style:normal}
+#dlg.nar .slip{max-width:min(100%,calc(var(--u)*760));padding:1.2em 3em 1.4em;text-align:center;color:var(--paper);transform:none;filter:none;background:radial-gradient(closest-side,#0b0908d9,#0b090899 55%,#0b090800)}
+#dlg.nar .pap,#dlg.nar b{display:none}
+#dlg.nar p{font-style:italic;font-weight:400;font-size:1.26em;text-shadow:0 1px 3px #000}
+#dlg.nar .go{right:auto;left:50%;transform:translateX(-50%);bottom:-.6em}
+@keyframes slip{from{opacity:0;transform:translateY(16px) rotate(calc(var(--tilt,0deg) - 1.2deg))}}
+@media (prefers-reduced-motion:reduce){#dlg .slip{animation:none}#dlg .w{transition:none}}
 /* choice */
 #cho{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:radial-gradient(#0006,#000c)}
 #cho p{font-size:1.5em;margin:0 0 .4em;text-align:center;max-width:70%}
@@ -105,7 +121,7 @@ nav button:hover,nav button:focus-visible,.panel button.m:hover{background:var(-
   </div>
   <div id="bark"></div>
   <div id="hint"></div>
-  <div id="dlg" class="hide"><div class="t"><b></b><p></p><span class="go">Space or click</span></div></div>
+  <div id="dlg" class="hide"><p></p></div>
   <div id="ch"><i></i><i></i><i></i><i></i><b id="hm"></b></div>
   <div id="cpn">Checkpoint</div>
   <div id="fade"></div>

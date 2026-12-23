@@ -157,7 +157,7 @@ export class Person{
     if(this.tx){let ok=1;for(const m of this.tx){const M=m.material;if(!M.map.image||M.normalMap&&!M.normalMap.image)ok=0}if(ok){for(const m of this.tx)m.visible=true;this.tx=null}}
     if(this.rag){if(this.rag.zz){if(this.sim||this.rib.length)this.soft(dt);return}this.rag.step(dt);this.fromRag();this.face(dt,{dead:1});this.write();this.soft(dt);return}
     const c=this.c,S=this.scl,HS=this.lk1,k=1-Math.exp(-dt*(a.snap?60:11)),first=c.hy===undefined;const to=(n,v,kk=k)=>c[n]=first||c[n]===undefined?v:c[n]+(v-c[n])*kk;this.t+=dt;const t=this.t,cq=this.cq,cp=this.cp,B=this.rest;
-    const P=a.pose,dead=a.dead||0,G=GAIT[this.fem?'f':'m'],ls=B[0].y/(this.fem?.923:.895)*(this.L.s||1),v=Math.abs(a.speed||0)/ls,mv=to('mv',smo((v-.08)/.75),1-Math.exp(-dt*9)),cr=to('cr',P==='cower'?1:a.crouch||0),far=this.dist>26&&!this.close;
+    const P=a.pose,dead=a.dead||0,G=GAIT[this.fem?'f':'m'],ls=B[0].y/(this.fem?.923:.895)*(this.L.s||1),v=Math.abs(a.speed||0)/ls,mv=to('mv',smo((v-.08)/.75),1-Math.exp(-dt*9)),cr=to('cr',P==='cower'?1:P==='duck'?.6:a.crouch||0),far=this.dist>26&&!this.close;
     // --- standing, then walking or running, from the recordings
     this.it+=dt;const base=P1;clip(this.idle,this.it,base);const free=!P&&!dead&&!a.xr&&!a.xl;
     const tk=to('tk',a.talk&&!P&&dead<.1?1:0,1-Math.exp(-dt*4.5));if(tk>.01){if(!this.tn||a.talk&&!this.tw){const g=this.fem?'f':'m',b=a.brow||0;this.tn=g+'_gestic_talk_'+(b<-.6?(Math.random()<.5?'sad':'nervous'):b>.6?'angry':'neutral')+'_01';this.tt=R(0,14)}this.tt+=dt;clip(this.tn,this.tt,P2);mixP(base,P2,tk)}this.tw=!!a.talk;
@@ -165,9 +165,9 @@ export class Person{
     const ck=to('ck',cr>.5&&mv<.3&&free?1:0,1-Math.exp(-dt*7));if(ck>.01){const w=ck*cr*.88;clip('m_crouch_idle',this.it,P2);base.p.lerp(P2.p,w);mixP(base,P2,w,11,17);mixP(base,P2,w,19,21)}
     const q=base.q,sa=to('sa',a.sa||0,1-Math.exp(-dt*9)),arm=a.armed&&!!this.gun&&!P&&dead<.1,ap=to('ap',arm&&!a.low?a.aim||0:0,1-Math.exp(-dt*22)),aw=to('aw',arm?1:0,1-Math.exp(-dt*10)),lw=to('lw',arm&&a.low?1:0,1-Math.exp(-dt*9));
     // how much of the body is posed by hand instead of recorded
-    const legP=P==='kneel'||P==='sit'||P==='lie'||P==='cower'||a.air||dead>0,wL=to('wL',legP?1:0,first?1:1-Math.exp(-dt*(a.air||dead?16:9)));
+    const legP=P==='kneel'||P==='sit'||P==='lie'||P==='cower'||P==='duck'||a.air||dead>0,wL=to('wL',legP?1:0,first?1:1-Math.exp(-dt*(a.air||dead?16:9)));
     let hy=.945-.34*cr,lean=(.42+(arm?-.12:0))*cr,hz=-.1*cr,headP=0,headY=a.look||0,roll=0,dn=0;const fL=v5.set(0,0,0)&&V(.11,0,.02),fR=V(-.11,0,-.02);let pL=0,pR=0;
-    if(P==='kneel'){hy=.5;fL.set(.13,0,.3);fR.set(-.11,.02,-.36);pR=1.35;lean=.1}else if(P==='sit'){hy=.14;fL.set(.14,0,.6);fR.set(-.16,0,.52);lean=.24;hz=-.12;headP=-.05}else if(P==='lie')dn=1;else if(P==='cower'){hy=.4;lean=.8;headP=.45;hz=-.12;fL.set(.12,0,.16);fR.set(-.12,0,.02);pR=.3}
+    if(P==='kneel'){hy=.5;fL.set(.13,0,.3);fR.set(-.11,.02,-.36);pR=1.35;lean=.1}else if(P==='sit'){hy=.14;fL.set(.14,0,.6);fR.set(-.16,0,.52);lean=.24;hz=-.12;headP=-.05}else if(P==='lie')dn=1;else if(P==='duck'){hy=.3;lean=1.02;headP=-.3;hz=-.3;fL.set(.12,0,-.02);fR.set(-.13,0,-.2);pL=.5;pR=.9}else if(P==='cower'){hy=.4;lean=.8;headP=.45;hz=-.12;fL.set(.12,0,.16);fR.set(-.12,0,.02);pR=.3}
     if(a.air){const u=a.vy>0?1:.6;fL.set(.12,.34*u,.2);fR.set(-.12,.14*u,-.22);pL=.2;pR=.9;hy=.96;lean+=.1}
     let pitch=0;if(dead>0){const b=smo(dead/.35),f=smo((dead-.18)/.6),dd=a.ddir||-1;hy=lerp(hy,.5,b);hy=lerp(hy,.13,f);pitch=dd*f*1.5;fL.z=lerp(fL.z,dd<0?.45:-.5,f);fR.z=lerp(fR.z,dd<0?.2:-.65,f);fL.y=lerp(0,.03,f);fR.y=lerp(0,.03,f);lean*=1-f;headP=lerp(headP,dd*-.1,f);roll=.35*f*(this.t0||(this.t0=Math.random()-.5))}
     if(dn){hy=.13;pitch=-1.5;fL.set(.11,.02,.85);fR.set(-.1,.02,.82);lean=.05;headP=.15}
@@ -206,9 +206,11 @@ export class Person{
       else if(P==='wave'){const s=Math.sin(t*8);cs(hR,-.33+s*.07,.36,.14);iR=1;dR=W(s*.35,1,0);nR=W(0,0,1);fgR='open'}else if(P==='point'){cs(hR,-.17,.0,.52);iR=1;dR=W(.05,-.02,1);nR=W(.5,-.85,0);fgR='point'}else if(P==='salute'){cs(hR,-.17,.2,.1);iR=1;dR=W(.72,.62,.1);nR=W(.1,-.55,.8);fgR='open'}
       else if(P==='kneel'){cs(hL,.14,-.4,.33);cs(hR,-.15,-.36,.22);iL=iR=1;dL=W(-.1,-.35,.9);dR=W(.1,-.7,.7);nL=W(-.1,-.9,-.4);nR=W(.2,-.7,-.6)}else if(P==='sit'){cs(hL,.15,-.3,.36);cs(hR,-.13,-.33,.34);iL=iR=1;dL=W(-.55,-.35,.75);dR=W(.6,-.35,.7);nL=W(-.3,-.8,-.5);nR=W(.3,-.8,-.5);fgL=fgR='hold'}
       else if(P==='hold'){cs(hL,.14,-.25,.3);cs(hR,-.14,-.25,.3);iL=iR=1;dL=W(-.45,0,.9);dR=W(.45,0,.9);nL=W(-.7,.7,0);nR=W(.7,.7,0);fgL=fgR='hold'}else if(P==='behind'){cs(hL,.06,-.4,-.19);cs(hR,-.06,-.42,-.19);iL=iR=1;dL=W(-.75,-.6,-.1);dR=W(.75,-.6,-.1);nL=W(.1,.2,-.95);nR=W(-.1,.2,-.95);fgL=fgR='hold'}
-      else if(P==='kite'){cs(hR,-.13,.08,.34);cs(hL,.11,-.05,.3);iL=iR=1;dR=W(.35,.5,.8);dL=W(-.45,.35,.8);nR=W(.85,.1,-.4);nL=W(-.85,.1,-.4);fgL=fgR='grip'}else if(P==='smoke'){cs(hR,-.07,.1,.23);iR=1;dR=W(.55,.75,-.25);nR=W(.45,-.1,-.9);fgR='smoke'}
+      else if(P==='kite'){cs(hR,-.13,.08,.34);cs(hL,.11,-.05,.3);iL=iR=1;dR=W(.35,.5,.8);dL=W(-.45,.35,.8);nR=W(.85,.1,-.4);nL=W(-.85,.1,-.4);fgL=fgR='grip'}else if(P==='duck'){cs(hL,.13,-.36,.3);cs(hR,-.15,-.38,.2);iL=iR=1;dL=V(-.15,-.35,1).normalize();dR=V(.15,-.35,1).normalize();nL=V(0,-1,-.3).normalize();nR=V(0,-1,-.3).normalize();fgL=fgR='rest'}else if(P==='smoke'){cs(hR,-.07,.1,.23);iR=1;dR=W(.55,.75,-.25);nR=W(.45,-.1,-.9);fgR='smoke'}
       if(a.xr){hR.set(...a.xr).multiplyScalar(S);iR=1;if(this.L.coat||1){dR=V(.22,-.72,.66);nR=V(1,-.05,-.15);fgR=a.kn?'fist':'claw';if(a.kn===2){dR.set(.25,-.1,1);nR.set(1,.05,-.2)}if(!a.kn){dR.set(.3,.5,.75);nR.set(.55,-.35,.75)}}}
       if(a.xl){hL.set(...a.xl).multiplyScalar(S);iL=1;dL=V(-.35,.5,.75);nL=V(-.45,-.4,.75);fgL='claw'}
+      // a hand sent to a thing: which way the fingers and the palm point, and how they close
+      if(a.xr&&a.gR){dR=V(...a.gR[0]).normalize();nR=V(...a.gR[1]).normalize();fgR=a.gR[2]}if(a.xl&&a.gL){dL=V(...a.gL[0]).normalize();nL=V(...a.gL[1]).normalize();fgL=a.gL[2]}
       if(dead>.15||dn){const f=dn?1:smo((dead-.15)/.6);if(dn){cs(hL,.12,-.33,.13);cs(hR,-.12,-.3,.13);dL=W(-.8,-.5,.1);dR=W(.8,-.5,.1);nL=W(0,0,-1);nR=W(0,0,-1)}else{cs(hL,.42,.12,.02);cs(hR,-.45,-.25,.05);dL=dR=null}iL=Math.max(iL,f);iR=Math.max(iR,f)}}
     const fast=first?1:1-Math.exp(-dt*(arm?26:a.xr||a.xl?30:9)),done=(s,iw,h,d,n,fg,x)=>{const w=to('i'+s,iw,first?1:1-Math.exp(-dt*(x?24:arm?14:8)));this.fingers(s,fg,first?1:1-Math.exp(-dt*12));if(w<.01){delete c['h'+s];delete c['q'+s];return}const u=BI['ua'+s],f=BI['fa'+s],hd=BI['hd'+s],sg=s==='L'?1:-1;if(iw){const kk=!c['h'+s]?1:arm?1:x?1-Math.exp(-dt*40):1-Math.exp(-dt*12);to3(c,'h'+s,h,kk)}const A=q1.copy(cq[u]).clone(),F=cq[f].clone(),H=cq[hd].clone();
         pole.set(sg*.6,-.75,-.4);if(arm)s==='R'?pole.set(-.72+.25*lw,-.72,-.25-.8*lw):pole.set(.5,-1,-.05);else if(P==='handsup'||P==='wave'||P==='reach')pole.set(sg,-.7,-.1);else if(P==='salute')pole.set(sg,-.35,.1);else if(P==='cower')pole.set(sg*.7,-.5,.5);else if(P==='behind')pole.set(sg*.8,-.1,-.8);pole.applyQuaternion(nl(q3.copy(cq[2]),ONE,.4));this.ik('ua'+s,'fa'+s,u,f,hd,c['h'+s],pole,1);
@@ -230,6 +232,10 @@ export class Person{
   boneAt(n){return this.gone?.[n]?null:this.bones[BI[n]].getWorldPosition(V())}
   sever(n){(this.gone||(this.gone={}))[n]=1;const up={sh:'th',fa:'ua',hd:'fa',ft:'sh',th:'hips',ua:'chest'}[n.slice(0,2)],pn=up==='hips'||up==='chest'?up:up+n[2],leg=n[0]==='s'||n[0]==='t',B=this.rest,off=B[BI[n]].clone().sub(B[BI[pn]]),pb=this.bones[BI[pn]];for(const d of DESC[n]||[n])this.bones[BI[d]].scale.setScalar(.001);const c=new THREE.Mesh(new THREE.SphereGeometry(leg?.066:.046,12,9),STM);c.position.copy(off).multiplyScalar(.97);c.castShadow=true;pb.add(c);const q=new THREE.Mesh(new THREE.CylinderGeometry(.014,.016,.05,8),BNM);q.position.copy(off).multiplyScalar(1.12);q.quaternion.setFromUnitVectors(Y,off.clone().normalize());pb.add(q);const p=B[BI[n]];this.wound(p.x,p.y,p.z,.15)}
   headPos(o){return this.bones[BI.head].getWorldPosition(o||V()).add(v1.set(0,.1,0))}
+  // give the hand something to hold; o keeps its real size
+  hold(s,o){const H=this.hand[s],b=this.bones[BI['hd'+s]],k=b.getWorldScale(V()).x||1;o.position.copy(H.pc).addScaledVector(H.n,.036);o.quaternion.setFromUnitVectors(Y,H.ac.clone().normalize());o.scale.setScalar(o.userData.hs=1/k);b.add(o)}
+  // the middle of the palm, in the world
+  palmAt(s,o=V(),f=.03){const H=this.hand[s],b=this.bones[BI['hd'+s]];b.updateWorldMatrix(true,false);return b.localToWorld(o.copy(H.pc).addScaledVector(H.n,f))}
   // where a knife sits in the right hand: along the fist, coming out on the thumb side (or below it when turned over)
   knifeAt(o,over){const H=this.hand.R;o.position.copy(H.pc).addScaledVector(H.n,.026);o.quaternion.setFromUnitVectors(Y,H.ac.clone().multiplyScalar(over?-1:1).normalize())}
 }

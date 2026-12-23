@@ -1,0 +1,22 @@
+// What people say: each line comes on its own slip of worn paper, with the speaker's name stencilled on a tag.
+// The words appear as the recording reaches them. Narration has no paper; shouts during play are a plain strip.
+const $=i=>document.getElementById(i),R=(a,b)=>a+Math.random()*(b-a),el=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p&&p.append(e);return e};
+// tag colours: who someone belongs to
+const SIDE={me:'#a5231a',hanna:'#8a5312',mama:'#8a5312',papa:'#8a5312',dov:'#4b5729',biscuit:'#4b5729',ines:'#4b5729',emil:'#4b5729',sol:'#33485a',guard:'#33485a',clerk:'#33485a',rusk:'#16110e'};
+const tag=id=>SIDE[id]||'#5b4736';
+let box,slip,pap,nm,wv,p,go,W=[],lines=0,paperOn=0;
+// paper with fibres, stains and two folds, drawn once
+function paper(){const c=el('canvas');c.width=640;c.height=200;const x=c.getContext('2d');x.fillStyle='#e4d5b6';x.fillRect(0,0,640,200);for(let i=0;i<9;i++){const X=R(0,640),Y=R(0,200),r=R(50,170),g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,i%3?'rgba(150,112,62,.13)':'rgba(255,248,226,.22)');g.addColorStop(1,'rgba(150,112,62,0)');x.fillStyle=g;x.fillRect(0,0,640,200)}
+ for(let i=0;i<900;i++){x.strokeStyle=i%2?`rgba(96,70,38,${R(.03,.11)})`:`rgba(255,250,236,${R(.04,.16)})`;x.lineWidth=R(.4,1);const X=R(0,640),Y=R(0,200),a=R(0,6.3),l=R(3,15);x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l*.5+R(-2,2),Y+Math.sin(a)*l*.5+R(-2,2),X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke()}
+ for(const X of[213+R(-9,9),428+R(-9,9)]){let g=x.createLinearGradient(X-14,0,X+14,0);g.addColorStop(0,'rgba(80,56,28,0)');g.addColorStop(.47,'rgba(80,56,28,.16)');g.addColorStop(.52,'rgba(255,250,235,.38)');g.addColorStop(1,'rgba(255,250,235,0)');x.fillStyle=g;x.fillRect(X-14,0,28,200)}
+ const d=x.getImageData(0,0,640,200);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*11;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0);pap.style.backgroundImage=`url(${c.toDataURL('image/webp',.86)})`;paperOn=1}
+// a torn outline: small bites along the top and bottom, gentler at the sides
+function torn(){const q=[],n=34,at=(k,a)=>`calc(${k}% ${a<0?'-':'+'} ${Math.abs(a).toFixed(1)}px)`;let v=2;const j=()=>v=Math.max(0,Math.min(5,v+R(-2.1,2.1)));for(let i=0;i<=n;i++)q.push(`${(i/n*100+(i&&i<n?R(-1,1):0)).toFixed(2)}% ${j().toFixed(1)}px`);for(let i=1;i<6;i++)q.push(`${at(100,-R(0,3))} ${i/6*100}%`);for(let i=n;i>=0;i--)q.push(`${(i/n*100+(i&&i<n?R(-1,1):0)).toFixed(2)}% ${at(100,-j())}`);for(let i=5;i>0;i--)q.push(`${R(0,3).toFixed(1)}px ${i/6*100}%`);pap.style.clipPath=`polygon(${q.join(',')})`}
+function init(){box=$('dlg');box.textContent='';slip=el('div','slip',box);pap=el('i','pap',slip);const b=el('b','',slip);nm=el('span','',b);wv=el('i','wv',b);for(let i=0;i<5;i++)el('u','',wv);p=el('p','',slip);go=el('span','go',slip);go.innerHTML='<kbd>Space</kbd><em> or click</em>'}
+// text is laid out whole from the start, so nothing jumps while the words come in
+function words(to,text){W=[];to.textContent='';let n=0;for(const s of text.split(/(\s+)/)){if(!s)continue;if(/^\s/.test(s)){to.append(' ');n+=s.length;continue}const e=el('span','w',to);e.textContent=s;W.push([n+.5,e,0]);n+=s.length}}
+export function openBox(id,name,text,dark){if(!box)init();if(!paperOn)paper();box.classList.remove('hide','done');box.classList.toggle('nar',!id);box.classList.toggle('dark',!!dark);nm.textContent=id?name:'';words(p,text);go.querySelector('em').style.display=lines++<4?'':'none';if(id){torn();slip.style.setProperty('--tag',tag(id));slip.style.setProperty('--tilt',R(-.55,.55).toFixed(2)+'deg');pap.style.backgroundPosition=`${R(0,100)|0}% ${R(0,100)|0}%`}slip.style.animation='none';slip.offsetWidth;slip.style.animation=''}
+// n: how many letters have been said so far; loud: how loud the voice is right now
+export function tickBox(n,loud,done){for(const w of W)if(!w[2]&&w[0]<=n){w[2]=1;w[1].classList.add('on')}if(done!==box.classList.contains('done'))box.classList.toggle('done',done);const t=performance.now()/1000;[...wv.children].forEach((u,i)=>{const h=loud>.02?.16+loud*(.5+.5*Math.sin(t*(11+i*2.3)+i*1.9))*(1-.2*Math.abs(i-2)):.12;u.style.transform=`scaleY(${Math.min(1,h).toFixed(2)})`})}
+export const closeBox=()=>box&&box.classList.add('hide');
+export function shout(id,name,text){const k=$('bark');k.textContent='';if(!text)return;const s=el('span','st',k);if(id){const b=el('b','',s);b.textContent=name;b.style.background=tag(id)}else s.classList.add('nar');el('span','',s).textContent=text}

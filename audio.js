@@ -1,8 +1,14 @@
 // All sound is synthesised: guns, explosions, weather, the song and the score.
+import {make,SET} from './foley.js';
 let A=null,vd,master,sfx,mus,rev,nb;export const audio={mute:false,on:()=>A};const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 export function initAudio(){if(A){A.resume();return}A=new(window.AudioContext||window.webkitAudioContext)();const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;master=A.createGain();master.gain.value=audio.mute?0:.85;master.connect(c);c.connect(A.destination);sfx=A.createGain();sfx.connect(master);mus=A.createGain();mus.gain.value=.5;vd=A.createGain();mus.connect(vd);vd.connect(master);
   nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  rev=A.createConvolver();const ir=A.createBuffer(2,A.sampleRate*2.6,A.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2)}rev.buffer=ir;const rg=A.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(master);setInterval(tick,90)}
+  rev=A.createConvolver();const ir=A.createBuffer(2,A.sampleRate*2.6,A.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2)}rev.buffer=ir;const rg=A.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(master);setInterval(tick,90);prebuild()}
+// the sampled sounds (foley.js) are built one at a time while nothing much is happening
+const BK={};function built(k,i){const L=BK[k]||(BK[k]=[]);if(!L[i]){const d=make(k,A.sampleRate,i+1),b=A.createBuffer(1,d.length,A.sampleRate);b.copyToChannel(d,0);L[i]=b}return L[i]}
+function prebuild(){const q=[];for(let i=0;i<5;i++)for(const[k,n]of SET)if(i<n)q.push([k,i]);const go=()=>{const j=q.shift();if(!j)return;built(...j);setTimeout(go,45)};setTimeout(go,250)}
+// d is how far away it is: distance takes the top off a sound and delays it a little; p1 is where it has moved to by the end
+function smp(k,v=1,p=0,o={}){if(!ok())return;const L=(BK[k]||[]).filter(Boolean);let b;if(L.length){do b=L[Math.random()*L.length|0];while(L.length>1&&b===L.last);L.last=b}else b=built(k,0);const d=o.d||0,t=A.currentTime+(o.at||0)+Math.min(.5,d/340),s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=(o.r||1)*(o.fx?1:R(.94,1.06));g.gain.value=v;let n=s;if(d>5){const f=A.createBiquadFilter();f.type='lowpass';f.Q.value=.3;f.frequency.value=450+17000*Math.exp(-d/22);n.connect(f);n=f}n.connect(g);const q=out(p,o.w||0);if(o.p1!==undefined){q.pan.setValueAtTime(Math.max(-1,Math.min(1,p)),t);q.pan.linearRampToValueAtTime(Math.max(-1,Math.min(1,o.p1)),t+b.duration*.8)}g.connect(q);s.start(t)}
 export function setMute(m){audio.mute=m;if(A)master.gain.setTargetAtTime(m?0:.85,A.currentTime,.05)}
 export function voiceDuck(v){if(A)vd.gain.setTargetAtTime(v,A.currentTime,v<1?.12:.5)}
 export function duck(v){if(A)mus.gain.setTargetAtTime(.5*v,A.currentTime,.3)}
@@ -12,23 +18,25 @@ function noise(t,dur,type,f0,f1,v,q=1,pan=0,wet=0,at=.001){const s=A.createBuffe
 function tone(t,dur,type,f0,f1,v,pan=0,wet=0,at=.002,bus){const o=A.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(10,f1),t+dur);const g=A.createGain();env(g,t,at,v,dur);o.connect(g);g.connect(out(pan,wet,bus));o.start(t);o.stop(t+at+dur+.1)}
 const ok=()=>A&&!audio.mute;
 export const snd={
- shot(k='rifle',v=1,p=0){if(!ok())return;const t=A.currentTime,h=k==='pistol'?.5:k==='smg'?.55:k==='mg'?.7:1;noise(t,.05,'highpass',2600,1200,.5*v*h,.6,p);noise(t,.2+.14*h,'lowpass',3600,220,.85*v*h,.8,p,.5);tone(t,.13,'sine',170,48,.7*v*h,p);noise(t+.05,.7*h,'bandpass',900,240,.13*v*h,.7,p,.9)},
+ shot(k='rifle',v=1,p=0,d=0){if(!ok())return;smp(k==='sniper'?'rifle':k,v*(k==='rifle'||k==='sniper'?1.25:k==='mg'?1.05:.85),p,{d,w:Math.min(.8,.28+d/60),r:k==='sniper'?.9:1})},
+ // a bullet arriving: what it hits decides the sound
+ hit(k,p=0,d=0,v=1){smp(k,1.05*v/(1+d/9),p,{d:d*.7,w:.16})},
  splat(v=1,p=0){if(!ok())return;const t=A.currentTime;noise(t,.07,'lowpass',1500,300,.5*v,1.6,p);noise(t+.03,.13,'bandpass',700,240,.32*v,3,p);noise(t+.12,.1,'bandpass',1900,700,.09*v,2,p)},
  gurgle(v=1){if(!ok())return;const t=A.currentTime;for(let i=0;i<7;i++)noise(t+i*.085+Math.random()*.03,.07,'bandpass',420+Math.random()*380,240,.2*v,5);tone(t,.5,'sawtooth',118,62,.05*v)},
- silenced(p=0){if(!ok())return;const t=A.currentTime;noise(t,.09,'bandpass',1700,700,.25,1.4,p);tone(t,.05,'sine',220,90,.2,p)},
+ silenced(p=0){if(!ok())return;const t=A.currentTime;smp('pistol',.2,p,{d:34});noise(t,.09,'bandpass',1700,700,.25,1.4,p);tone(t,.05,'sine',220,90,.2,p)},
  boom(v=1,p=0,dl=0){if(!ok())return;const t=A.currentTime+dl,b=2600*Math.min(1,v+.15);noise(t,.09,'lowpass',b*2,600,.9*v,.6,p);noise(t,1.5,'lowpass',b,60,1.25*v,.7,p,.8);tone(t,.9,'sine',92,24,1.3*v,p);noise(t+.25,2.6,'lowpass',340,45,.55*v,.6,p,.7);for(let i=0;i<9;i++)noise(t+R(.7,2.1),.05,'bandpass',R(600,2600),500,.05*v,2,p+R(-.3,.3))},
- ric(p=0){if(!ok())return;const t=A.currentTime;tone(t,.24,'triangle',R(2200,3600),R(700,1200),.07,p,.3)},clank(v=1,p=0){if(!ok())return;const t=A.currentTime,f=R(1500,2300);tone(t,.16,'triangle',f,f*.94,.05*v,p,.2);tone(t,.09,'square',f*2.7,f*2.5,.012*v,p,.1);noise(t,.04,'bandpass',2600,1500,.12*v,3,p)},thud(p=0){if(!ok())return;noise(A.currentTime,.1,'lowpass',700,120,.4,1,p)},whiz(p=0){if(!ok())return;noise(A.currentTime,.13,'bandpass',R(2600,3800),900,.16,5,p)},
+ ric(p=0,d=0){smp('ric',.34/(1+d/14),p,{d:d*.5,w:.35,p1:p+R(-.9,.9),at:.012})},clank(v=1,p=0){if(!ok())return;const t=A.currentTime,f=R(1500,2300);tone(t,.16,'triangle',f,f*.94,.05*v,p,.2);tone(t,.09,'square',f*2.7,f*2.5,.012*v,p,.1);noise(t,.04,'bandpass',2600,1500,.12*v,3,p)},thud(p=0){if(!ok())return;noise(A.currentTime,.1,'lowpass',700,120,.4,1,p)},whiz(p=0,v=1,p1=-p){smp('whiz',.8*v,p,{p1,w:.12})},
  step(k,v=1){if(!ok())return;const t=A.currentTime,f={snow:[2600,900,.05],wood:[420,150,.13],cobble:[1500,400,.06],mud:[620,190,.09],grass:[1700,600,.045]}[k]||[800,250,.07];noise(t,.08,'bandpass',f[0]*R(.85,1.15),f[1],f[2]*v,1.1)},
  click(){if(!ok())return;const t=A.currentTime;noise(t,.03,'highpass',3000,2000,.18);noise(t+.11,.035,'bandpass',1800,1200,.2,3)},reload(){if(!ok())return;const t=A.currentTime;for(const[d,f]of[[.12,1500],[.5,900],[.95,2100],[1.1,1300]])noise(t+d,.045,'bandpass',f,f*.6,.24,3)},
  hurt(){if(!ok())return;const t=A.currentTime;noise(t,.16,'lowpass',500,120,.6);tone(t,.12,'sine',120,50,.5)},knife(){if(!ok())return;const t=A.currentTime;noise(t,.12,'highpass',2400,5200,.14);noise(t+.1,.12,'lowpass',500,130,.45)},pick(){if(!ok())return;const t=A.currentTime;tone(t,.13,'triangle',620,660,.09);tone(t+.08,.2,'triangle',930,930,.08)},
  ui(){if(!ok())return;noise(A.currentTime,.03,'bandpass',1500,900,.1,2)},page(){if(!ok())return;noise(A.currentTime,.25,'bandpass',2500,4200,.09,.8)},heart(v=1){if(!ok())return;const t=A.currentTime;tone(t,.13,'sine',62,38,.9*v);tone(t+.17,.16,'sine',54,34,.65*v)},alarm(){if(!ok())return;const t=A.currentTime;for(let i=0;i<4;i++){tone(t+i*1.1,.5,'sawtooth',330,620,.06,0,.4,.1);tone(t+i*1.1+.5,.5,'sawtooth',620,330,.06,0,.4,.05)}},
- bell(v=.4){if(!ok())return;const t=A.currentTime;for(const[m,g]of[[1,1],[2.02,.6],[2.76,.45],[5.4,.2]])tone(t,3.2/m**.4,'sine',196*m,195*m,v*g*.5,-.2,.6)},trench(){if(!ok())return;const t=A.currentTime;tone(t,1.5,'square',2350,2380,.045,0,.6,.05);tone(t,1.5,'square',2420,2440,.04,0,.6,.05)},
+ bell(v=.5,p=-.2,d=12){smp('bell',v*1.5,p,{d,w:.75,fx:1})},trench(){if(!ok())return;const t=A.currentTime;tone(t,1.5,'square',2350,2380,.045,0,.6,.05);tone(t,1.5,'square',2420,2440,.04,0,.6,.05)},
  train(v=1){if(!ok())return;const t=A.currentTime;for(const f of[277,330,415])tone(t,1.7,'sawtooth',f,f*.97,.05*v,.2,.8,.12)},chug(v=1){if(!ok())return;noise(A.currentTime,.17,'lowpass',1300,260,.3*v,1,.2)},motor(v=1){if(!ok())return;tone(A.currentTime,.3,'sawtooth',R(38,46),36,.22*v)},thunder(){if(!ok())return;const t=A.currentTime;noise(t,3.4,'lowpass',420,50,.6,.6,R(-.6,.6),.7,.12)},
  wood(v=1){if(!ok())return;const t=A.currentTime;noise(t,.12,'bandpass',260,110,.7*v,2);tone(t,.1,'sine',95,60,.5*v)},creak(){if(!ok())return;const t=A.currentTime;tone(t,.35,'sawtooth',R(150,230),R(110,150),.035,0,.3,.1)},
- bark(v=1,p=0){if(!ok())return;const t=A.currentTime,k=R(.92,1.08);tone(t,.13,'sawtooth',430*k,190*k,.2*v,p,.2,.006);tone(t,.1,'square',860*k,330*k,.05*v,p,.2,.006);noise(t,.11,'bandpass',1100*k,520,.5*v,1.4,p,.2,.006);tone(t+.02,.1,'sine',210*k,110,.3*v,p)},
- growl(v=1,p=0){if(!ok())return;const t=A.currentTime;for(let i=0;i<26;i++){noise(t+i*.036,.03,'bandpass',R(150,240),130,.34*v*Math.sin((i+1)/27*Math.PI),2.4,p);}tone(t,.95,'sawtooth',74,64,.07*v,p,0,.15)},
- whine(v=1,p=0){if(!ok())return;const t=A.currentTime;tone(t,.34,'triangle',720,980,.07*v,p,.2,.09);tone(t+.3,.42,'triangle',960,560,.07*v,p,.2,.04)},
- yelp(v=1,p=0){if(!ok())return;const t=A.currentTime;tone(t,.24,'triangle',1250,620,.26*v,p,.45,.008);tone(t,.2,'sawtooth',1240,600,.05*v,p,.4,.008)},
+ bark(v=1,p=0,k='play'){smp(k,v*(k==='attack'?.85:.62),p,{w:.18})},breath(v=1,p=0){smp('breath',.3*v,p,{r:.9})},
+ growl(v=1,p=0){smp('growl',.6*v,p,{w:.08})},
+ whine(v=1,p=0){smp('whine',.3*v,p,{w:.12})},
+ yelp(v=1,p=0){smp('yelp',.8*v,p,{w:.3})},
  door(){if(!ok())return;const t=A.currentTime;noise(t,.4,'lowpass',900,80,1);tone(t,.25,'sine',85,40,.8)}
 };
 // the song: semitones from A4, beats
