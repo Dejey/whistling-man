@@ -1,7 +1,7 @@
 // The Whistling Man: every chapter, line and choice.
 import * as W from './world.js';import {THREE,W3,clamp,lerp,smooth,mesh,mat,plain,rbox,cyl,prop,house,trees,rubble} from './world.js';
 import * as F from './fx.js';import * as B from './gore.js';import {fx,explode,add,glowAt,fire} from './fx.js';
-import {snd,music,ambience,whistle,hum,duck,TUNE} from './audio.js';import {loadPeople} from './people.js';import {prepDetail} from './tex.js';import {loadDog,Dog} from './dog.js';import {Ribbon} from './phys.js';
+import {snd,music,ambience,whistle,hum,duck,TUNE} from './audio.js';import {loadPeople} from './people.js';import {prepDetail} from './tex.js';import {loadVoices} from './voice.js';import {loadDog,Dog} from './dog.js';import {Ribbon} from './phys.js';
 import {G,ent,drop,makePlayer,gun,go,say,talk,cine,bark,obj,hint,choose,letter,fade,setFade,card,bg,solid,checkpoint,next,load,reload,tank,bossBar,shoot,grenade,arc,blast,noise,boot,update,draw,K,M,press,support,save,byId,hurt,ammo,cam,blocked,GUN,lerpA,start,fit,$,covers,inHide,steer,go2,panOf,view,toH,dist} from './engine.js';
 import {THEMES} from './themes.js';
 const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -261,4 +261,4 @@ function target(S,x,z=0){const g=new THREE.Group();const s=new THREE.Shape();s.m
 // ---------- test hooks ----------
 window.__wm={G,W,F,B,load:(i,cp=0)=>{G.state='play';$('title').classList.add('hide');$('hud').classList.remove('hide');return load(i,cp)},press,K,M,byId,
  step(s,f){for(let i=0;i<s*60;i++){f&&f(i/60);update(1/60)}return __wm.st()},draw,st:()=>({sc:G.S?.id,cur:G.cur,cp:G.cp,x:+(G.P?.x||0).toFixed(1),z:+(G.P?.z||0).toFixed(1),y:+(G.P?.y||0).toFixed(2),hp:G.P?.hp|0,foes:G.ents.filter(e=>e.team===2&&!e.dead).map(e=>e.look+'@'+e.x.toFixed(0)).join(' '),obj:$('obj').textContent,dlg:$('dlg').classList.contains('hide')?'':$('dlg').textContent.slice(0,80),cho:!$('cho').classList.contains('hide')})};
-(async()=>{fit();await Promise.all([prepDetail(),loadDog(),loadPeople(p=>$('lt').textContent='Loading '+Math.round(p*100)+'%'),document.fonts?.ready]);$('lt').textContent='Loading';boot()})().catch(e=>{$('lt').textContent='Could not start: '+e.message;console.error(e)});
+(async()=>{fit();await Promise.all([prepDetail(),loadDog(),loadPeople(p=>$('lt').textContent='Loading '+Math.round(p*100)+'%'),document.fonts?.ready]);loadVoices();$('lt').textContent='Loading';boot()})().catch(e=>{$('lt').textContent='Could not start: '+e.message;console.error(e)});

@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .hide{display:none!important}
 .bar{position:absolute;left:0;right:0;height:0;background:#050403;transition:height .5s;z-index:2}
 #b1{top:0}#b2{bottom:0}
-.cine .bar{height:9%}
+.cine .bar{height:6%}
 /* HUD */
 #hud{position:absolute;inset:0;pointer-events:none;z-index:3;transition:opacity .4s}
 .cine #hud{opacity:0}
@@ -40,7 +40,7 @@ kbd{font-family:var(--sten);font-size:.9em;background:var(--paper);color:var(--i
 #bark{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:62%;text-align:center;z-index:4;pointer-events:none;text-shadow:0 1px 3px #000,0 0 10px #000}
 #bark b{color:#e9b48a;font-weight:600}
 /* dialogue */
-#dlg{position:absolute;left:17%;right:17%;bottom:3.5%;z-index:5;display:flex;gap:1.1em;align-items:flex-end;cursor:pointer}
+#dlg{position:absolute;left:max(4%,calc(50% - var(--u)*430));right:max(4%,calc(50% - var(--u)*430));bottom:3.5%;z-index:5;display:flex;gap:1.1em;align-items:flex-end;cursor:pointer}
 #dlg .t{flex:1;background:#14100dee;min-height:calc(var(--u)*96);padding:.7em 1.2em .9em;position:relative}
 #dlg .t b{font-family:var(--sten);font-weight:400;color:#e9b48a;font-size:1em;display:block}
 #dlg .t p{margin:.15em 0 0;font-size:1.12em;line-height:1.4}
