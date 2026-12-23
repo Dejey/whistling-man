@@ -1,4 +1,4 @@
-// Spoken dialogue. Every line was recorded beforehand with its own actor (Kokoro voices), together with the mouth shapes that go with it.
+// Spoken dialogue. Every line was recorded beforehand with its own actor (Chatterbox Turbo, from voices people donated), together with the mouth shapes that go with it.
 // Lines without a recording fall back to the voices built into the browser.
 import {voiceOut} from './audio.js';
 export const voice={on:true,vol:1,ok:true,duck:null,room:0};
